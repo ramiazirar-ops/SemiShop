@@ -1,0 +1,26 @@
+[
+  {
+    "email": "client.un@exemple.test",
+    "role": "CLIENT",
+    "clientId": 1,
+    "nom": "ClientUnNom",
+    "prenom": "ClientUn",
+    "motDePasse": "scrypt$16384$8$1$0cxd8lR3h/wIbfWn8aXVgg==$7o0dnBoCoycg9C1PXYqZHMf88CLzTC7DbtoXgDMMnbg="
+  },
+  {
+    "email": "client.deux@exemple.test",
+    "role": "CLIENT",
+    "clientId": 2,
+    "nom": "ClientDeuxNom",
+    "prenom": "ClientDeux",
+    "motDePasse": "scrypt$16384$8$1$PQyG6Vkdlqh5a74PqnxluA==$7c+KKqqBKn+SWIGXcc7r7EThX2Eu3LhEqBCfADAXt0Y="
+  },
+  {
+    "email": "gestionnaire@exemple.test",
+    "role": "GESTIONNAIRE",
+    "clientId": 999999,
+    "nom": "GestionNom",
+    "prenom": "Gestion",
+    "motDePasse": "scrypt$16384$8$1$pS0uaxRJ5OXFKpVg7BcfoQ==$M02hqaJlW+J8mm3PyVAEs3YStRIxsBGsxaWTXITMI58="
+  }
+]

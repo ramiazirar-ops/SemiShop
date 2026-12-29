@@ -1,0 +1,32 @@
+{% from "_composants.html" import carte_produit, message_ephemere %}
+{{ message_ephemere(message) }}
+{% if erreur %}
+<div class="ns-alerte ns-alerte--erreur" role="alert">{{ erreur }}</div>
+{% endif %}
+{% if produits|length == 0 %}
+<div class="ns-vide"><p>Aucun produit ne correspond a votre recherche.</p></div>
+{% else %}
+<div class="ns-grille-produits">
+{% for produit in produits %}
+{{ carte_produit(produit, retour) }}
+{% endfor %}
+</div>
+{% if total_pages > 1 %}
+<nav class="ns-pagination" aria-label="Pagination"><form method="get" action="/catalogue">
+{% for nom, valeur in filtres.champs_caches() %}
+<input type="hidden" name="{{ nom }}" value="{{ valeur }}">
+{% endfor %}
+<button type="submit" name="page" value="{{ page - 1 }}" aria-label="Page precedente"{% if page <= 0 %} disabled{% endif %}>Precedent</button>
+{% for numero in pages %}
+{% if numero is none %}
+<span class="ns-pagination__ellipsis" aria-hidden="true">...</span>
+{% elif numero == page + 1 %}
+<button type="submit" name="page" value="{{ numero - 1 }}" class="actif" aria-current="page">{{ numero }}</button>
+{% else %}
+<button type="submit" name="page" value="{{ numero - 1 }}">{{ numero }}</button>
+{% endif %}
+{% endfor %}
+<button type="submit" name="page" value="{{ page + 1 }}" aria-label="Page suivante"{% if page >= total_pages - 1 %} disabled{% endif %}>Suivant</button>
+</form></nav>
+{% endif %}
+{% endif %}

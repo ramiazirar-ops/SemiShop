@@ -1,0 +1,12 @@
+# SemiShop - tableaux de bord charges depuis /etc/grafana/dashboards au demarrage de Grafana.
+apiVersion: 1
+
+providers:
+  - name: semishop
+    orgId: 1
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/dashboards

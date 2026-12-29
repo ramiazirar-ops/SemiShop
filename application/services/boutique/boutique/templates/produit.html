@@ -1,0 +1,41 @@
+{% extends "base_public.html" %}
+{% from "_composants.html" import badge_grade, fil_ariane %}
+{% block contenu %}
+{% if erreur or not produit %}
+<div class="ns-alerte ns-alerte--erreur" role="alert">{{ erreur }} <a href="/catalogue">Retour au catalogue</a></div>
+{% else %}
+{{ fil_ariane([('Accueil', '/'), ('Catalogue', '/catalogue'), (produit.libelle, None)]) }}
+{% if message and message.type == 'succes' %}
+<div class="ns-alerte ns-alerte--succes" role="status">{{ message.texte }} <a href="/panier">Voir le panier</a></div>
+{% endif %}
+<div class="ns-fiche">
+<div class="ns-fiche__photo"><img src="{{ produit.photo }}" alt="{{ produit.libelle }}"></div>
+<div>
+<div class="ns-rangee ns-entre"><h1>{{ produit.libelle }}</h1>{{ badge_grade(produit.grade, True) }}</div>
+<p class="ns-fiche__prix">{{ produit.prix_ttc|euro }} <span style="font-size:1rem;font-weight:400">TTC</span></p>
+<ul class="ns-fiche__meta">
+<li><span>Grade</span><strong>{{ produit.grade }}</strong></li>
+<li><span>Garantie</span><strong>{{ produit.garantie_mois|nombre_js }} mois</strong></li>
+<li><span>Disponibilite</span><strong>{% if produit.achetable %}En stock : {{ produit.stock|nombre_js }}{% else %}Indisponible{% endif %}</strong></li>
+<li><span>Reference (SKU)</span><strong>{{ produit.sku }}</strong></li>
+</ul>
+<form class="ns-fiche__achat" method="post" action="/panier/ajouter">
+<input type="hidden" name="produitId" value="{{ produit.id }}">
+<input type="hidden" name="libelle" value="{{ produit.libelle }}">
+<input type="hidden" name="retour" value="{{ retour }}">
+<div class="ns-field" style="margin:0"><label class="ns-field__label" for="qte">Quantite</label>
+<select id="qte" name="quantite" class="ns-select ns-qte"{% if not produit.achetable %} disabled{% endif %}>
+{% for n in range(1, quantite_max + 1) %}
+<option value="{{ n }}">{{ n }}</option>
+{% endfor %}
+</select></div>
+<button type="submit" class="ns-btn ns-btn--primaire" data-testid="btn-ajouter"{% if not produit.achetable %} disabled{% endif %}>{% if produit.achetable %}Ajouter au panier{% else %}Indisponible{% endif %}</button>
+</form>
+{% if not produit.achetable %}
+<p class="ns-field__hint">Ce produit est actuellement indisponible (stock epuise ou retire de la vente).</p>
+{% endif %}
+</div>
+</div>
+<section class="ns-section ns-mt-6"><h2>Description</h2><p>{{ produit.description or 'Aucune description disponible pour ce produit.' }}</p></section>
+{% endif %}
+{% endblock %}

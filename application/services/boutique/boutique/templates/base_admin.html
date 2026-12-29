@@ -1,0 +1,35 @@
+{% set chemin = contexte.request.url.path %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SemiShop</title>
+<meta name="description" content="SemiShop, boutique de materiel informatique reconditionne, trace par un grade de qualite A / B / C.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/css/tokens.css">
+<link rel="stylesheet" href="/static/css/app.css">
+<script src="/static/js/app.js" defer></script>
+</head>
+<body>
+<div class="ns-admin">
+<div class="ns-admin__topbar">
+<a href="/admin" class="ns-logo"><span class="ns-logo__mark">Semi</span>Shop Admin</a>
+<div class="ns-admin__ident"><span>{{ contexte.nom_affiche }} <span aria-hidden="true">-</span> Gestionnaire</span>
+<form method="post" action="/deconnexion"><button type="submit" class="ns-btn ns-btn--ghost ns-btn--sm">Deconnexion</button></form></div>
+</div>
+<div class="ns-admin__body">
+<aside class="ns-admin__side"><nav aria-label="Navigation back-office">
+<a href="/admin"{% if chemin == '/admin' %} class="actif"{% endif %}>Tableau de bord</a>
+<a href="/admin/produits"{% if chemin.startswith('/admin/produits') %} class="actif"{% endif %}>Produits</a>
+<a href="/admin/commandes"{% if chemin.startswith('/admin/commandes') %} class="actif"{% endif %}>Commandes</a>
+<a href="/admin/categories"{% if chemin.startswith('/admin/categories') %} class="actif"{% endif %}>Categories</a>
+<a href="/">Retour boutique</a>
+</nav></aside>
+<main class="ns-admin__content" id="contenu">
+{% block contenu %}{% endblock %}
+</main>
+</div>
+</div>
+</body>
+</html>

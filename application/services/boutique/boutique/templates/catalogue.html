@@ -1,0 +1,37 @@
+{% extends "base_public.html" %}
+{% from "_composants.html" import fil_ariane %}
+{% block contenu %}
+{{ fil_ariane([('Accueil', '/'), ('Catalogue', None)]) }}
+<h1>Catalogue</h1>
+<form class="ns-filtres" role="search" aria-label="Filtres du catalogue" method="get" action="/catalogue" data-recharge>
+<div class="ns-filtres__champ"><label for="f-q">Recherche</label>
+<input id="f-q" name="q" class="ns-input" type="search" placeholder="Nom du produit" value="{{ filtres.q }}"></div>
+<div class="ns-filtres__champ"><label for="f-categorie">Categorie</label>
+<select id="f-categorie" name="categorie" class="ns-select">
+<option value="">Toutes</option>
+{% for c in categories %}
+<option value="{{ c.slug or c.id }}"{% if filtres.categorie == (c.slug or c.id)|string %} selected{% endif %}>{{ c.libelle }}</option>
+{% endfor %}
+</select></div>
+<div class="ns-filtres__champ"><label for="f-grade">Grade</label>
+<select id="f-grade" name="grade" class="ns-select">
+<option value="">Tous</option>
+{% for lettre, nom in [('A', 'A - Comme neuf'), ('B', 'B - Bon etat'), ('C', 'C - Etat correct')] %}
+<option value="{{ lettre }}"{% if filtres.grade == lettre %} selected{% endif %}>{{ nom }}</option>
+{% endfor %}
+</select></div>
+<div class="ns-filtres__champ"><label for="f-prix-min">Prix (EUR TTC)</label>
+<div class="ns-filtres__prix"><input id="f-prix-min" name="prixMin" class="ns-input" type="number" min="0" placeholder="min" aria-label="Prix minimum" value="{{ filtres.prix_min }}"><span aria-hidden="true">-</span><input name="prixMax" class="ns-input" type="number" min="0" placeholder="max" aria-label="Prix maximum" value="{{ filtres.prix_max }}"></div></div>
+<div class="ns-filtres__champ"><label for="f-tri">Trier</label>
+<select id="f-tri" name="tri" class="ns-select">
+{% for valeur, nom in [('', 'Pertinence'), ('prix_asc', 'Prix croissant'), ('prix_desc', 'Prix decroissant'), ('recent', 'Nouveautes')] %}
+<option value="{{ valeur }}"{% if filtres.tri == valeur %} selected{% endif %}>{{ nom }}</option>
+{% endfor %}
+</select></div>
+<a class="ns-btn ns-btn--ghost" role="button" href="/catalogue">Reinitialiser</a>
+<button type="submit" class="ns-visually-hidden">Rechercher</button>
+</form>
+<div id="resultats">
+{% include "_resultats_catalogue.html" %}
+</div>
+{% endblock %}

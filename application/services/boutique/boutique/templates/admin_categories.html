@@ -1,0 +1,34 @@
+{% extends "base_admin.html" %}
+{% from "_composants.html" import champ, message_ephemere, alerte %}
+{% block contenu %}
+<h1>Gestion des categories</h1>
+{{ message_ephemere(message) }}
+{% if erreur %}
+{{ alerte('erreur', erreur) }}
+{% endif %}
+<div class="ns-deux-cols">
+<div><div class="ns-table-wrap"><table class="ns-table">
+<thead><tr><th>Libelle</th><th>Slug</th><th>Parent</th></tr></thead>
+<tbody>
+{% for c in categories %}
+<tr><td>{{ c.libelle }}</td><td>{{ c.slug }}</td><td>{{ noms.get(c.parentId, '-') if c.parentId is not none and c.parentId in noms else '-' }}</td></tr>
+{% else %}
+<tr><td colspan="3" style="text-align:center">Aucune donnee.</td></tr>
+{% endfor %}
+</tbody></table></div></div>
+<form class="ns-panneau" method="post" action="/admin/categories">
+<h2>Nouvelle categorie</h2>
+{% call champ('c-libelle', 'Libelle', None, True) %}<input id="c-libelle" name="libelle" class="ns-input" value="{{ libelle }}">{% endcall %}
+{% call champ('c-slug', 'Slug', None, True, "Identifiant d'URL, unique") %}<input id="c-slug" name="slug" class="ns-input" value="{{ slug }}">{% endcall %}
+{% call champ('c-parent', 'Categorie parente') %}
+<select id="c-parent" name="parent" class="ns-select">
+<option value="">Aucune (racine)</option>
+{% for c in categories %}
+<option value="{{ c.id }}"{% if parent == c.id|string %} selected{% endif %}>{{ c.libelle }}</option>
+{% endfor %}
+</select>
+{% endcall %}
+<button type="submit" class="ns-btn ns-btn--primaire ns-btn--bloc">Creer la categorie</button>
+</form>
+</div>
+{% endblock %}

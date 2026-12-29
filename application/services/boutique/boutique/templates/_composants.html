@@ -1,0 +1,74 @@
+{% macro badge_grade(grade, avec_libelle=False) %}
+{% set g = decrire_grade(grade) %}
+<span class="ns-grade ns-grade--{{ g.classe }}"><span class="ns-grade__lettre" aria-hidden="true">{{ g.lettre }}</span><span class="ns-visually-hidden">{{ g.texte_cache }}</span>{% if avec_libelle %}<span class="ns-grade__libelle">{{ g.libelle_long }}</span>{% endif %}</span>
+{%- endmacro %}
+
+{% macro badge_statut(statut) %}
+{% set s = decrire_statut(statut) %}
+<span class="ns-badge ns-badge--{{ s[0] }}">{{ s[1] }}</span>
+{%- endmacro %}
+
+{% macro alerte(type, texte) %}
+{% if type == 'erreur' %}
+<div class="ns-alerte ns-alerte--erreur" role="alert">{{ texte }}</div>
+{% elif type == 'succes' %}
+<div class="ns-alerte ns-alerte--succes" role="status">{{ texte }}</div>
+{% endif %}
+{% endmacro %}
+
+{% macro message_ephemere(message) %}
+{% if message %}{{ alerte(message.type, message.texte) }}{% endif %}
+{% endmacro %}
+
+{% macro fil_ariane(elements) %}
+<nav class="ns-fil" aria-label="Fil d'ariane">
+{% for libelle, lien in elements %}
+<span>{% if lien %}<a href="{{ lien }}">{{ libelle }}</a>{% else %}<span aria-current="page">{{ libelle }}</span>{% endif %}{% if not loop.last %}<span aria-hidden="true"> / </span>{% endif %}</span>
+{% endfor %}
+</nav>
+{% endmacro %}
+
+{% macro champ(id, libelle, erreur=None, obligatoire=False, indice=None) %}
+<div class="ns-field{% if erreur %} ns-field--error{% endif %}">
+<label class="ns-field__label" for="{{ id }}">{{ libelle }}{% if obligatoire %}<span class="ns-field__requis" aria-hidden="true"> *</span>{% endif %}</label>
+{{ caller() }}
+{% if indice and not erreur %}
+<p class="ns-field__hint" id="{{ id }}-hint">{{ indice }}</p>
+{% endif %}
+{% if erreur %}
+<p class="ns-field__error" id="{{ id }}-error" role="alert">{{ erreur }}</p>
+{% endif %}
+</div>
+{% endmacro %}
+
+{% macro carte_produit(produit, retour) %}
+<article class="ns-card">
+<a href="/produits/{{ produit.id }}" class="ns-card__media">
+<img src="{{ produit.photo }}" alt="{{ produit.libelle }}" loading="lazy">
+<span class="ns-card__grade">{{ badge_grade(produit.grade) }}</span>
+{% if not produit.achetable %}
+<span class="ns-card__indispo">Indisponible</span>
+{% endif %}
+</a>
+<div class="ns-card__body">
+<h3 class="ns-card__titre"><a href="/produits/{{ produit.id }}">{{ produit.libelle }}</a></h3>
+<p class="ns-card__garantie">Garantie {{ produit.garantie_mois|nombre_js }} mois</p>
+<p class="ns-card__prix">{{ produit.prix_ttc|euro }} <span>TTC</span></p>
+<form method="post" action="/panier/ajouter">
+<input type="hidden" name="produitId" value="{{ produit.id }}">
+<input type="hidden" name="quantite" value="1">
+<input type="hidden" name="libelle" value="{{ produit.libelle }}">
+<input type="hidden" name="retour" value="{{ retour }}">
+{% if produit.achetable %}
+<button type="submit" class="ns-btn ns-btn--primaire" data-testid="btn-ajouter" aria-label="Ajouter {{ produit.libelle }} au panier">Ajouter au panier</button>
+{% else %}
+<button type="submit" class="ns-btn ns-btn--primaire" data-testid="btn-ajouter" aria-label="{{ produit.libelle }} indisponible" disabled>Indisponible</button>
+{% endif %}
+</form>
+</div>
+</article>
+{% endmacro %}
+
+{% macro tableau_vide(colonnes) %}
+<tr><td colspan="{{ colonnes }}" style="text-align:center">Aucune donnee.</td></tr>
+{% endmacro %}

@@ -1,0 +1,55 @@
+# A copier a la racine de votre depot sous le nom .gitlab-ci.yml.
+# La chaine demarre l'application avec ses fichiers compose (dossier
+# application) sur un demon Docker fourni par le service docker:dind, attend
+# que la passerelle reponde, lance les suites, publie les rapports meme si des
+# tests echouent, puis arrete l'application.
+# Le runner doit autoriser le mode privilegie (necessaire a docker:dind).
+# Le port de la passerelle est publie sur le service docker : l'adresse de
+# l'application est donc http://docker et non http://localhost.
+# Aucune variable secrete a creer : les e-mails et les mots de passe de
+# recette ont une valeur par defaut (config/parametres.py, .env.example).
+stages:
+  - tests
+
+tests:
+  stage: tests
+  image: python:3.11-trixie
+  services:
+    - docker:dind
+  variables:
+    DOCKER_HOST: "tcp://docker:2375"
+    DOCKER_TLS_CERTDIR: ""
+    SEMISHOP_URL: "http://docker"
+    SEMISHOP_NAVIGATEUR: "chrome"
+    SEMISHOP_SANS_AFFICHAGE: "true"
+    PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  cache:
+    paths:
+      - .cache/pip
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq chromium chromium-driver docker.io docker-compose
+    - pip install -r requirements.txt
+    - cd application && docker-compose up -d --build && cd ..
+    - |
+      for i in $(seq 1 60); do
+        if curl -fsS "$SEMISHOP_URL/actuator/health" > /dev/null; then
+          break
+        fi
+        if [ "$i" -eq 60 ]; then
+          echo "La passerelle ne repond pas" >&2
+          exit 1
+        fi
+        sleep 5
+      done
+  script:
+    - python lancer.py tout
+  after_script:
+    - cd application && docker-compose down -v
+  artifacts:
+    when: always
+    paths:
+      - rapports/
+    reports:
+      junit:
+        - rapports/bdd/*.xml
+        - rapports/donnees/pytest.xml

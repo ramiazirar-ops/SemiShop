@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "semishop-catalogue"
+version = "1.0.0rc1"
+description = "Service catalogue de SemiShop (referentiel des produits et des categories)"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+include = ["catalogue*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "C4"]
+[tool.mypy]
+python_version = "3.13"
+strict = true
+files = ["catalogue"]
+mypy_path = "../../commun"
+plugins = ["pydantic.mypy"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q --cov=catalogue --cov-report=term-missing --cov-fail-under=60"

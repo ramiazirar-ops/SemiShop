@@ -1,0 +1,18 @@
+# Secrets locaux
+.env
+
+# Environnements virtuels et caches Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Rapports generes : seuls les README et les exports que vous decidez de livrer sont suivis
+rapports/*
+!rapports/README.md
+!rapports/.gitkeep
+
+# Fichiers temporaires de poste
+.DS_Store
+Thumbs.db

@@ -1,0 +1,41 @@
+{% extends "base_admin.html" %}
+{% from "_composants.html" import champ, alerte %}
+{% block contenu %}
+<a href="/admin/produits" class="ns-lien-retour">Retour a la liste</a>
+<h1>{{ 'Editer un produit' if identifiant else 'Nouveau produit' }}</h1>
+{% if erreur %}
+{{ alerte('erreur', erreur) }}
+{% endif %}
+<form class="ns-panneau" method="post">
+<div class="ns-deux-cols">
+<div>
+{% call champ('p-sku', 'SKU', erreurs.sku, True) %}<input id="p-sku" name="sku" class="ns-input" value="{{ form.sku }}">{% endcall %}
+{% call champ('p-libelle', 'Libelle', erreurs.libelle, True) %}<input id="p-libelle" name="libelle" class="ns-input" value="{{ form.libelle }}">{% endcall %}
+{% call champ('p-desc', 'Description') %}<textarea id="p-desc" name="description" class="ns-textarea">{{ form.description }}</textarea>{% endcall %}
+{% call champ('p-cat', 'Categorie') %}
+<select id="p-cat" name="categorie" class="ns-select">
+<option value="">Aucune</option>
+{% for c in categories %}
+<option value="{{ c.id }}"{% if form.categorie == c.id|string %} selected{% endif %}>{{ c.libelle }}</option>
+{% endfor %}
+</select>
+{% endcall %}
+</div>
+<div>
+{% call champ('p-grade', 'Grade', erreurs.grade, True) %}
+<select id="p-grade" name="grade" class="ns-select">
+{% for lettre, nom in [('A', 'A - Comme neuf'), ('B', 'B - Bon etat'), ('C', 'C - Etat correct')] %}
+<option value="{{ lettre }}"{% if form.grade == lettre %} selected{% endif %}>{{ nom }}</option>
+{% endfor %}
+</select>
+{% endcall %}
+{% call champ('p-prix', 'Prix HT (EUR)', erreurs.prixHt, True) %}<input id="p-prix" name="prixHt" class="ns-input" type="number" step="0.01" min="0" value="{{ form.prixHt }}">{% endcall %}
+{% call champ('p-tva', 'Taux de TVA', None, False, 'Ex. 0.20 pour 20%') %}<input id="p-tva" name="tauxTva" class="ns-input" type="number" step="0.001" min="0" value="{{ form.tauxTva }}">{% endcall %}
+{% call champ('p-stock', 'Stock', erreurs.stock) %}<input id="p-stock" name="stock" class="ns-input" type="number" min="0" value="{{ form.stock }}">{% endcall %}
+{% call champ('p-gar', 'Garantie (mois)') %}<input id="p-gar" name="garantieMois" class="ns-input" type="number" min="0" value="{{ form.garantieMois }}">{% endcall %}
+<div class="ns-field"><label class="ns-rangee"><input type="checkbox" name="actif"{% if form.actif is not none %} checked{% endif %}>Produit actif (visible et achetable)</label></div>
+</div>
+</div>
+<div class="ns-actions-fin"><a href="/admin/produits" class="ns-btn ns-btn--secondaire">Annuler</a><button type="submit" class="ns-btn ns-btn--primaire">{{ 'Enregistrer' if identifiant else 'Creer le produit' }}</button></div>
+</form>
+{% endblock %}

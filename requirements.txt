@@ -1,0 +1,10 @@
+# Versions verifiees sur PyPI le 2026-12-04. Python 3.11 minimum (locust).
+robotframework==7.5.1
+robotframework-seleniumlibrary==6.9.0
+robotframework-requests==0.9.7
+selenium==4.54.0
+behave==1.3.3
+pytest==9.2.0
+requests==2.34.2
+locust==2.48.0
+python-dotenv==1.2.4

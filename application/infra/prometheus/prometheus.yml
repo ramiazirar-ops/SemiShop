@@ -1,0 +1,32 @@
+# SemiShop - Prometheus : collecte des metriques exposees par les quatre services.
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    monitor: semishop
+
+scrape_configs:
+  - job_name: catalogue
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["catalogue:8081"]
+
+  - job_name: commandes
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["commandes:8082"]
+
+  - job_name: passerelle
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["passerelle:8083"]
+
+  - job_name: boutique
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["boutique:8084"]
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

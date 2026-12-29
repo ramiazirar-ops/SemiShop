@@ -1,0 +1,54 @@
+# A copier dans .github/workflows/ de votre depot.
+# La chaine demarre l'application avec ses fichiers compose (dossier
+# application), attend que la passerelle reponde, lance les suites, publie les
+# rapports meme si des tests echouent, puis arrete l'application.
+# Aucun secret a creer : les e-mails et les mots de passe de recette ont une
+# valeur par defaut (config/parametres.py, .env.example).
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    env:
+      SEMISHOP_URL: http://localhost
+      SEMISHOP_NAVIGATEUR: chrome
+      SEMISHOP_SANS_AFFICHAGE: "true"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Demarrer l'application
+        working-directory: application
+        run: docker compose up -d --build
+      - name: Attendre la passerelle
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS "$SEMISHOP_URL/actuator/health" > /dev/null; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "La passerelle ne repond pas" >&2
+          exit 1
+      - name: Lancer les suites
+        run: python lancer.py tout
+      - name: Journaux de l'application (en cas d'echec)
+        if: failure()
+        working-directory: application
+        run: docker compose logs --no-color --tail 200
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: rapports
+          path: rapports/
+      - name: Arreter l'application
+        if: always()
+        working-directory: application
+        run: docker compose down -v

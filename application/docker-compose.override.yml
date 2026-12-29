@@ -1,0 +1,25 @@
+# SemiShop - reglages de poste (charge automatiquement par "docker compose up").
+# Publie les ports de chaque composant sur la machine hote pour les tests et les outils.
+# Ne pas utiliser tel quel sur un environnement partage.
+
+services:
+
+  postgres:
+    ports:
+      - "5432:5432"
+
+  catalogue:
+    ports:
+      - "8081:8081"
+
+  commandes:
+    ports:
+      - "8082:8082"
+
+  passerelle:
+    ports:
+      - "8083:8083"
+
+  boutique:
+    ports:
+      - "8084:8084"

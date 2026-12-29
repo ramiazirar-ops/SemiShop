@@ -1,0 +1,39 @@
+{% extends "base_public.html" %}
+{% from "_composants.html" import badge_grade, message_ephemere %}
+{% block contenu %}
+{% if not contexte.connecte %}
+<div class="ns-vide"><h1>Votre panier</h1><p>Connectez-vous pour consulter votre panier.</p><a class="ns-btn ns-btn--primaire" href="/connexion">Se connecter</a></div>
+{% elif not lignes %}
+<div class="ns-vide"><h1>Votre panier</h1>{{ message_ephemere(message) }}<p>Votre panier est vide.</p><a class="ns-btn ns-btn--primaire" href="/catalogue">Parcourir le catalogue</a></div>
+{% else %}
+<h1>Votre panier</h1>
+{{ message_ephemere(message) }}
+<div class="ns-table-wrap"><table class="ns-table">
+<thead><tr><th>Produit</th><th>Grade</th><th style="text-align:right">PU HT</th><th>Quantite</th><th style="text-align:right">Total TTC</th><th aria-label="Retirer"></th></tr></thead>
+<tbody>
+{% for ligne in lignes %}
+<tr data-testid="ligne-panier">
+<td>{{ ligne.libelle }}</td>
+<td>{% if ligne.grade %}{{ badge_grade(ligne.grade) }}{% else %}-{% endif %}</td>
+<td class="ns-num">{{ ligne.prix_ht|euro }}</td>
+<td><form method="post" action="/panier/lignes/{{ ligne.id }}/quantite">
+<select class="ns-select ns-qte" name="quantite" aria-label="Quantite pour {{ ligne.libelle }}" data-soumission-auto>
+{% for n in range(1, 11) %}
+<option value="{{ n }}"{% if n == ligne.quantite %} selected{% endif %}>{{ n }}</option>
+{% endfor %}
+</select><noscript><button type="submit" class="ns-btn ns-btn--ghost ns-btn--sm">Valider</button></noscript></form></td>
+<td class="ns-num">{{ ligne.total_ttc|euro }}</td>
+<td><form method="post" action="/panier/lignes/{{ ligne.id }}/supprimer"><button type="submit" class="ns-btn ns-btn--ghost ns-btn--sm" aria-label="Retirer {{ ligne.libelle }} du panier">Retirer</button></form></td>
+</tr>
+{% endfor %}
+</tbody></table></div>
+<div class="ns-deux-cols ns-mt-6"><div></div><div class="ns-panneau">
+<ul class="ns-totaux">
+<li><span>Total HT</span><span>{{ panier.montantHt|euro }}</span></li>
+<li><span>TVA</span><span>{{ panier.montantTva|euro }}</span></li>
+<li class="ns-totaux__ttc"><span>Total TTC</span><span>{{ panier.montantTtc|euro }}</span></li>
+</ul>
+<div class="ns-actions-fin ns-mt-6"><a href="/catalogue" class="ns-btn ns-btn--secondaire">Continuer mes achats</a><a class="ns-btn ns-btn--primaire" role="button" href="/checkout">Commander</a></div>
+</div></div>
+{% endif %}
+{% endblock %}

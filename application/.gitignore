@@ -1,0 +1,24 @@
+# Configuration locale (copie de .env.example)
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Comptes de charge generes (contiennent des empreintes de mots de passe)
+donnees/*
+!donnees/.gitkeep
+
+# Jeu volumineux genere
+infra/postgres/jeux/volumineux/
+
+# Resultats de tests
+*.log

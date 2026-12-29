@@ -1,0 +1,25 @@
+{% extends "base_public.html" %}
+{% from "_composants.html" import badge_statut, fil_ariane %}
+{% block contenu %}
+{% if erreur %}
+<div class="ns-alerte ns-alerte--erreur" role="alert">{{ erreur }} <a href="/mes-commandes">Retour a mes commandes</a></div>
+{% else %}
+{{ fil_ariane([('Accueil', '/'), ('Mes commandes', '/mes-commandes'), (commande.reference, None)]) }}
+<div class="ns-rangee ns-entre"><h1>Commande {{ commande.reference }}</h1>{{ badge_statut(commande.statut) }}</div>
+<p class="ns-field__hint">Passee le {{ commande.dateCreation|date_fr }}</p>
+<div class="ns-table-wrap ns-mt-6"><table class="ns-table">
+<thead><tr><th>Produit</th><th style="text-align:right">PU HT</th><th>Qte</th><th style="text-align:right">Total TTC</th></tr></thead>
+<tbody>
+{% for l in lignes %}
+<tr><td>{{ l.libelleProduit }}</td><td class="ns-num">{{ l.prixUnitaireHt|euro }}</td><td>{{ l.quantite }}</td><td class="ns-num">{{ l.total_ttc|euro }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+<div class="ns-deux-cols ns-mt-6"><div></div><div class="ns-panneau">
+<ul class="ns-totaux">
+<li><span>Total HT</span><span>{{ commande.montantHt|euro }}</span></li>
+<li><span>TVA</span><span>{{ commande.montantTva|euro }}</span></li>
+<li class="ns-totaux__ttc"><span>Total TTC</span><span>{{ commande.montantTtc|euro }}</span></li>
+</ul></div></div>
+<a href="/mes-commandes" class="ns-lien-retour ns-mt-6">Retour a mes commandes</a>
+{% endif %}
+{% endblock %}

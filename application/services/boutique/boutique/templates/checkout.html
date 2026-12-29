@@ -1,0 +1,64 @@
+{% extends "base_public.html" %}
+{% from "_composants.html" import champ %}
+{% block scripts %}
+<script src="/static/js/checkout.js" defer></script>
+{% endblock %}
+{% block contenu %}
+<h1>Commander</h1>
+<ol class="ns-stepper" id="stepper">
+{% for libelle in etapes %}
+<li class="ns-stepper__etape{% if loop.first %} ns-stepper__etape--actif{% endif %}"{% if loop.first %} aria-current="step"{% endif %}><span class="ns-stepper__num">{{ loop.index }}</span><span>{{ libelle }}</span></li>
+{% endfor %}
+</ol>
+<div id="zone-alerte"></div>
+<script type="application/json" id="donnees-checkout">{{ donnees|tojson }}</script>
+
+<section data-etape="0">
+<form class="ns-panneau" id="form-adresse">
+<h2>Adresse de livraison</h2>
+<div class="ns-deux-cols">
+<div>
+{% call champ('ad-prenom', 'Prenom') %}<input id="ad-prenom" class="ns-input">{% endcall %}
+{% call champ('ad-nom', 'Nom', obligatoire=True) %}<input id="ad-nom" class="ns-input" required>{% endcall %}
+{% call champ('ad-l1', 'Adresse', obligatoire=True) %}<input id="ad-l1" class="ns-input" required>{% endcall %}
+</div>
+<div>
+{% call champ('ad-cp', 'Code postal', obligatoire=True) %}<input id="ad-cp" class="ns-input" required>{% endcall %}
+{% call champ('ad-ville', 'Ville', obligatoire=True) %}<input id="ad-ville" class="ns-input" required>{% endcall %}
+{% call champ('ad-pays', 'Pays') %}<input id="ad-pays" class="ns-input" value="France">{% endcall %}
+</div>
+</div>
+<div class="ns-actions-fin"><a href="/panier" class="ns-btn ns-btn--secondaire">Retour au panier</a><button type="submit" class="ns-btn ns-btn--primaire">Continuer</button></div>
+</form>
+</section>
+
+<template id="modele-recap">
+<section data-etape="1">
+<div class="ns-deux-cols">
+<div class="ns-panneau">
+<h2>Recapitulatif</h2>
+<div class="ns-table-wrap"><table class="ns-table">
+<thead><tr><th>Produit</th><th style="text-align:right">PU HT</th><th>Qte</th><th style="text-align:right">Total TTC</th></tr></thead>
+<tbody>
+{% for ligne in lignes %}
+<tr><td>{{ ligne.libelle }}</td><td class="ns-num">{{ ligne.prix_ht|euro }}</td><td>{{ ligne.quantite }}</td><td class="ns-num">{{ ligne.total_ttc|euro }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+<p class="ns-mt-6" id="recap-livraison"></p>
+</div>
+<div class="ns-panneau">
+<h2>Total</h2>
+<ul class="ns-totaux">
+<li><span>{{ nb_articles }} article(s) HT</span><span>{{ panier.montantHt|euro }}</span></li>
+<li><span>TVA</span><span>{{ (panier.montantTtc - panier.montantHt)|euro }}</span></li>
+<li class="ns-totaux__ttc"><span>Total TTC</span><span>{{ panier.montantTtc|euro }}</span></li>
+</ul>
+<div class="ns-actions-fin ns-mt-6">
+<button type="button" class="ns-btn ns-btn--secondaire" id="btn-retour-adresse">Retour</button>
+<button type="button" class="ns-btn ns-btn--primaire" id="btn-creer-commande">Continuer vers le paiement</button>
+</div>
+</div>
+</div>
+</section>
+</template>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% set chemin = contexte.request.url.path %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SemiShop</title>
+<meta name="description" content="SemiShop, boutique de materiel informatique reconditionne, trace par un grade de qualite A / B / C.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/css/tokens.css">
+<link rel="stylesheet" href="/static/css/app.css">
+<script src="/static/js/app.js" defer></script>
+{% block scripts %}{% endblock %}
+</head>
+<body>
+<div class="ns-page">
+<a class="ns-skip" href="#contenu">Aller au contenu</a>
+<header class="ns-header"><div class="ns-conteneur ns-header__inner">
+<a href="/" class="ns-logo"><span class="ns-logo__mark">Semi</span>Shop</a>
+<button type="button" class="ns-burger" aria-expanded="false" aria-controls="ns-nav">Menu</button>
+<nav id="ns-nav" class="ns-nav" aria-label="Navigation principale">
+<a href="/"{% if chemin == '/' %} class="actif"{% endif %}>Accueil</a>
+<a href="/catalogue"{% if chemin == '/catalogue' or chemin.startswith('/catalogue/') %} class="actif"{% endif %}>Catalogue</a>
+{% if contexte.connecte %}
+<a href="/mes-commandes"{% if chemin.startswith('/mes-commandes') %} class="actif"{% endif %}>Mes commandes</a>
+{% endif %}
+{% if contexte.est_gestionnaire %}
+<a href="/admin">Back-office</a>
+{% endif %}
+</nav>
+<div class="ns-header__actions">
+<a href="/panier" class="ns-panier-lien" aria-label="Panier, {{ contexte.nb_articles }} article(s)">Panier
+{% if contexte.nb_articles > 0 %}
+<span class="ns-panier-badge" data-testid="panier-compteur">{{ contexte.nb_articles }}</span>
+{% endif %}
+</a>
+{% if contexte.connecte %}
+<form method="post" action="/deconnexion" style="display:inline"><button type="submit" class="ns-btn ns-btn--ghost ns-btn--sm">Deconnexion</button></form>
+{% else %}
+<a href="/connexion" class="ns-btn ns-btn--secondaire ns-btn--sm">Connexion</a>
+{% endif %}
+</div>
+</div></header>
+<main id="contenu" class="ns-main"><div class="ns-conteneur">
+{% block contenu %}{% endblock %}
+</div></main>
+<footer class="ns-footer"><div class="ns-conteneur">
+<div class="ns-footer__cols">
+<div><h4>SemiShop</h4><p>Materiel informatique reconditionne, trace par un grade de qualite A / B / C.</p></div>
+<div><h4>Boutique</h4><ul><li><a href="/catalogue">Catalogue</a></li><li><a href="/mes-commandes">Mes commandes</a></li></ul></div>
+<div><h4>Informations</h4><ul><li>Garantie 12 mois minimum</li><li>Paiement securise (demonstration)</li><li>Donnees traitees selon le RGPD</li></ul></div>
+<div><h4>Contact</h4><ul><li>support@semishop.example</li><li>Mentions legales</li></ul></div>
+</div>
+<p class="ns-footer__legal">&copy; {{ annee() }} SemiShop - Projet de formation. Les paiements sont simules, aucune transaction reelle.</p>
+</div></footer>
+</div>
+</body>
+</html>

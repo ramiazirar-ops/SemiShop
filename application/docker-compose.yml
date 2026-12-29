@@ -1,0 +1,169 @@
+# SemiShop - socle applicatif.
+# Reseau unique "semishop" ; entree unique par la passerelle ; deux bases logiques PostgreSQL.
+# Variables lues depuis .env (copier .env.example en .env).
+# Observabilite optionnelle : ajouter -f docker-compose.observability.yml
+# Reglages de poste (ports publies) : docker-compose.override.yml, charge automatiquement.
+
+name: semishop-recette
+
+services:
+
+  postgres:
+    image: postgres:18.7
+    container_name: semishop-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: "${POSTGRES_USER:-semishop}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-semishop}"
+    volumes:
+      # postgres:18 : le volume declare par l'image est /var/lib/postgresql
+      # (le dossier de donnees porte le numero de version majeure).
+      - "postgres_data:/var/lib/postgresql"
+      - "./infra/postgres/init:/docker-entrypoint-initdb.d:ro"
+    healthcheck:
+      # Connexion TCP aux deux bases : pendant l'initialisation, le serveur temporaire
+      # n'ecoute que sur le socket local et les bases n'existent pas encore.
+      test: ["CMD-SHELL", "psql -h 127.0.0.1 -U ${POSTGRES_USER:-semishop} -d referentiel_db -tAc 'SELECT 1' && psql -h 127.0.0.1 -U ${POSTGRES_USER:-semishop} -d metier_db -tAc 'SELECT 1'"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - semishop
+
+  catalogue:
+    build:
+      context: .
+      dockerfile: services/catalogue/Dockerfile
+    image: "semishop/catalogue:${TAG_CATALOGUE:-dev}"
+    container_name: semishop-catalogue
+    restart: unless-stopped
+    environment:
+      SEMISHOP_PROFILE: "docker"
+      LOG_LEVEL: "${LOG_LEVEL:-INFO}"
+      SERVER_PORT: "8081"
+      DB_URL: "postgresql://postgres:5432/referentiel_db"
+      DB_USER: "${POSTGRES_USER:-semishop}"
+      DB_PASSWORD: "${POSTGRES_PASSWORD:-semishop}"
+      SEMISHOP_CATALOGUE_TVA_DEFAUT: "${SEMISHOP_CATALOGUE_TVA_DEFAUT:-0.200}"
+      SEMISHOP_CATALOGUE_GARANTIE_DEFAUT_MOIS: "${SEMISHOP_CATALOGUE_GARANTIE_DEFAUT_MOIS:-12}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8081/actuator/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    networks:
+      - semishop
+
+  commandes:
+    build:
+      context: .
+      dockerfile: services/commandes/Dockerfile
+    image: "semishop/commandes:${TAG_COMMANDES:-dev}"
+    container_name: semishop-commandes
+    restart: unless-stopped
+    environment:
+      SEMISHOP_PROFILE: "docker"
+      LOG_LEVEL: "${LOG_LEVEL:-INFO}"
+      SERVER_PORT: "8082"
+      DB_URL: "postgresql://postgres:5432/metier_db"
+      DB_USER: "${POSTGRES_USER:-semishop}"
+      DB_PASSWORD: "${POSTGRES_PASSWORD:-semishop}"
+      CATALOGUE_BASE_URL: "http://catalogue:8081"
+      CATALOGUE_TIMEOUT_MS: "${CATALOGUE_TIMEOUT_MS:-3000}"
+      SEMISHOP_DEFAULT_CLIENT_ID: "${SEMISHOP_DEFAULT_CLIENT_ID:-1}"
+      SEMISHOP_COMMANDE_TAUX_TVA: "${SEMISHOP_COMMANDE_TAUX_TVA:-0.200}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      catalogue:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8082/actuator/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    networks:
+      - semishop
+
+  passerelle:
+    build:
+      context: .
+      dockerfile: services/passerelle/Dockerfile
+    image: "semishop/passerelle:${TAG_PASSERELLE:-dev}"
+    container_name: semishop-passerelle
+    restart: unless-stopped
+    environment:
+      SEMISHOP_PROFILE: "docker"
+      LOG_LEVEL: "${LOG_LEVEL:-INFO}"
+      SERVER_PORT: "8083"
+      CATALOGUE_BASE_URL: "http://catalogue:8081"
+      COMMANDES_BASE_URL: "http://commandes:8082"
+      BOUTIQUE_BASE_URL: "http://boutique:8084"
+      JWT_SECRET: "${JWT_SECRET:-dev-secret-semishop-change-me}"
+      SEMISHOP_JWT_VALIDITY_SECONDS: "${SEMISHOP_JWT_VALIDITY_SECONDS:-3600}"
+      SEMISHOP_CORS_ALLOWED_ORIGINS: "${SEMISHOP_CORS_ALLOWED_ORIGINS:-http://semishop.localhost,http://localhost,http://localhost:5173,http://localhost:3000}"
+      SEMISHOP_CORS_ALLOW_CREDENTIALS: "${SEMISHOP_CORS_ALLOW_CREDENTIALS:-true}"
+      SEMISHOP_HTTP_CONNECT_TIMEOUT_MS: "${SEMISHOP_HTTP_CONNECT_TIMEOUT_MS:-2000}"
+      SEMISHOP_HTTP_READ_TIMEOUT_MS: "${SEMISHOP_HTTP_READ_TIMEOUT_MS:-10000}"
+      RATE_LIMIT_AVERAGE: "${RATE_LIMIT_AVERAGE:-100}"
+      RATE_LIMIT_BURST: "${RATE_LIMIT_BURST:-50}"
+      UTILISATEURS_CHARGE_FILE: "/data/utilisateurs-charge.json"
+    volumes:
+      # Comptes du jeu volumineux (genere par outils/generer_jeu_volumineux.py).
+      - "./donnees:/data:ro"
+    ports:
+      - "${HTTP_PORT:-80}:8083"
+    depends_on:
+      catalogue:
+        condition: service_healthy
+      commandes:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8083/actuator/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    networks:
+      - semishop
+
+  boutique:
+    build:
+      context: .
+      dockerfile: services/boutique/Dockerfile
+    image: "semishop/boutique:${TAG_BOUTIQUE:-dev}"
+    container_name: semishop-boutique
+    restart: unless-stopped
+    environment:
+      SEMISHOP_PROFILE: "docker"
+      LOG_LEVEL: "${LOG_LEVEL:-INFO}"
+      SERVER_PORT: "8084"
+      API_BASE_URL: "http://passerelle:8083/api"
+      SECRET_FLASH: "${SECRET_FLASH:-dev-flash-secret-change-me}"
+      BOUTIQUE_TIMEZONE: "${BOUTIQUE_TIMEZONE:-Europe/Paris}"
+    depends_on:
+      commandes:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8084/actuator/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    networks:
+      - semishop
+
+networks:
+  semishop:
+    name: semishop-recette
+    driver: bridge
+
+volumes:
+  postgres_data:
+    name: semishop-recette_postgres_data

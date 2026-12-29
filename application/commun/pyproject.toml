@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "semishop-commun"
+version = "1.0.0rc1"
+description = "Socle commun des services SemiShop (erreurs, JSON, journaux, metriques, sante, base, migrations)"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi==0.165.1",
+    "starlette==1.10.0",
+    "pydantic==2.14.4",
+    "httpx==0.29.0",
+    "prometheus-client==0.26.0",
+    "simplejson==4.3.0",
+    "psycopg[binary]==3.3.9",
+    "psycopg-pool==3.3.3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "ruff==0.17.6",
+    "mypy==2.4.1",
+    "types-simplejson==4.3.0.20261112",
+]
+
+[tool.setuptools.packages.find]
+include = ["semishop_commun*"]
+
+[tool.setuptools.package-data]
+semishop_commun = ["py.typed"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "C4"]
+[tool.mypy]
+python_version = "3.13"
+strict = true
+files = ["semishop_commun"]
+plugins = ["pydantic.mypy"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --cov=semishop_commun --cov-report=term-missing --cov-fail-under=60"

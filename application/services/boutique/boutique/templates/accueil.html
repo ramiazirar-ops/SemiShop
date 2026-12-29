@@ -1,0 +1,29 @@
+{% extends "base_public.html" %}
+{% from "_composants.html" import carte_produit, message_ephemere %}
+{% block contenu %}
+<section class="ns-hero">
+<h1>Du materiel reconditionne, fiable et trace</h1>
+<p>Ordinateurs portables, smartphones et ecrans reconditionnes, notes par un grade de qualite A, B ou C, avec garantie explicite. Moins cher, plus durable.</p>
+<div class="ns-hero__actions">
+<form method="get" action="/catalogue"><button type="submit" class="ns-btn ns-btn--primaire">Voir le catalogue</button></form>
+<a href="/catalogue" class="ns-btn ns-btn--secondaire" style="color:#fff;border-color:#fff">Comment fonctionne le grade ?</a>
+</div>
+</section>
+<section class="ns-atouts" aria-label="Nos engagements">
+<div class="ns-atout"><h3>Grade transparent</h3><p>Chaque produit porte un grade A (comme neuf), B (bon etat) ou C (etat correct), affiche partout.</p></div>
+<div class="ns-atout"><h3>Garantie incluse</h3><p>12 mois de garantie par defaut, indiquee sur chaque fiche produit.</p></div>
+<div class="ns-atout"><h3>Prix figes</h3><p>Le prix affiche a l'ajout au panier est celui que vous payez, sans surprise.</p></div>
+</section>
+<section class="ns-section">
+<div class="ns-entete-section"><h2>Selection du moment</h2><a href="/catalogue">Tout le catalogue</a></div>
+{% if erreur %}
+<div class="ns-alerte ns-alerte--erreur" role="alert">{{ erreur }}</div>
+{% endif %}
+{% if message and message.type == 'erreur' %}{{ message_ephemere(message) }}{% endif %}
+<div class="ns-grille-produits">
+{% for produit in produits %}
+{{ carte_produit(produit, retour) }}
+{% endfor %}
+</div>
+</section>
+{% endblock %}

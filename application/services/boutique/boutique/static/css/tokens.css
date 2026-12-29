@@ -1,0 +1,59 @@
+/*
+ * Design tokens SemiShop (charte graphique).
+ * Valeurs normatives : ne pas reinterpreter.
+ */
+:root {
+  /* Couleurs de marque et semantiques */
+  --ns-primaire: #1E8E5A;
+  --ns-primaire-hover: #17724A;
+  --ns-fond-sombre: #10243A;
+  --ns-accent: #F5A623;
+  --ns-succes: #1E8E5A;
+  --ns-alerte: #F5A623;
+  --ns-erreur: #D64545;
+  --ns-info: #2F6FEB;
+
+  /* Neutres */
+  --ns-texte: #10243A;
+  --ns-texte-secondaire: #5B6B7B;
+  --ns-bordure: #E4E9EF;
+  --ns-fond: #F7F9FB;
+  --ns-surface: #FFFFFF;
+
+  /* Pastilles de grade (RG-07) */
+  --ns-grade-a: #1E8E5A;
+  --ns-grade-b: #2F6FEB;
+  --ns-grade-c: #F5A623;
+
+  /* Espacement : base 4px, echelle 4 / 8 / 12 / 16 / 24 / 32 / 48 */
+  --ns-espace-1: 4px;
+  --ns-espace-2: 8px;
+  --ns-espace-3: 12px;
+  --ns-espace-4: 16px;
+  --ns-espace-6: 24px;
+  --ns-espace-8: 32px;
+  --ns-espace-12: 48px;
+
+  /* Rayons */
+  --ns-rayon-carte: 8px;
+  --ns-rayon-bouton: 6px;
+
+  /* Elevation */
+  --ns-ombre-carte: 0 1px 3px rgba(16, 36, 58, 0.08);
+  --ns-ombre-panneau: 0 4px 16px rgba(16, 36, 58, 0.12);
+
+  /* Grille */
+  --ns-largeur-max: 1200px;
+  --ns-gouttiere: 24px;
+
+  /* Typographie */
+  --ns-police: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --ns-fs-h1: 2rem;
+  --ns-fs-h2: 1.5rem;
+  --ns-fs-h3: 1.25rem;
+  --ns-fs-corps: 1rem;
+  --ns-fs-legende: 0.875rem;
+
+  /* Anneau de focus accessible */
+  --ns-focus: 0 0 0 3px rgba(47, 111, 235, 0.45);
+}
